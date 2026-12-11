@@ -1,43 +1,37 @@
-/*
- * voltage.h : surveillance de la tension batterie, une fois par seconde.
- * Mesure sur A2 a travers le pont diviseur 10 kOhm / 1,5 kOhm, reference interne 1,1 V.
- *  - au-dessus de 7,8 V : batterie correcte ;
- *  - entre 7,0 et 7,8 V : LED rouges clignotantes quand le robot est a l'arret ;
- *  - en dessous de 7,0 V : moteurs coupes (etat STOP, STBY a 0).
- */
 int low_voltage_flag = 1;
 unsigned long vol_measure_time = 0;
 void voltageInit()
 {
   analogReference(INTERNAL);
 }
-void voltageMeasure()
+void voltageMeasure() //测量电压
 {
-  if (millis() - vol_measure_time > PERIODE_MESURE_TENSION_MS)
+  if (millis() - vol_measure_time > 1000) //每1000毫秒测量一次
   {
     vol_measure_time = millis();
-    double voltage = (analogRead(VOL_MEASURE_PIN) * VREF_ADC_V / 1024) * ((R_HAUT_KOHM + R_BAS_KOHM) / R_BAS_KOHM);
-    if (voltage > TENSION_PLEINE_V)
+    double voltage = (analogRead(VOL_MEASURE_PIN) * 1.1 / 1024) * ((10 + 1.5) / 1.5); //读取电压值
+    if (voltage > 7.8)                                                                //电池供电
     {
       if (low_voltage_flag == 1)
       {
         rgb.lightOff();
         digitalWrite(STBY_PIN,HIGH);
       }
-      low_voltage_flag = 0;
+      low_voltage_flag = 0; //满电压标志
     }
     else
     {
-      if (voltage < TENSION_COUPURE_V) // batterie trop faible : coupure des moteurs
+      if (voltage < 7.0) //The battery is low in power and needs to be charged.
       {
         motion_mode = STOP;
         digitalWrite(STBY_PIN,LOW);
       }
+      //待机,停止,自动启动, 启动模式
       if (motion_mode == STANDBY || motion_mode == STOP || motion_mode == START)
       {
         rgb.flashRedColor();
       }
-      low_voltage_flag = 1;
+      low_voltage_flag = 1; //低电压标志
     }
   }
 }

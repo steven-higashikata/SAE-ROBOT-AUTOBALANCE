@@ -1,6 +1,13 @@
-// Etats de mouvement du robot
-// STANDBY : en equilibre sur place | FORWARD, BACKWARD, TURNLEFT, TURNRIGHT : deplacements (jalon 3)
-// STOP : moteurs coupes | START : demarrage, l'angle est verifie apres 2 s
+enum FUNCTION_MODE
+{
+  IDLE,
+  IRREMOTE,
+  OBSTACLE,
+  FOLLOW,
+  BLUETOOTH,
+  FOLLOW2,
+} function_mode = IDLE;
+
 enum MOTION_MODE
 {
   STANDBY,
