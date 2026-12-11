@@ -32,6 +32,7 @@ Ce qui ne marche plus, volontairement : commandes Bluetooth, bouton MODE, modes 
 | 7 | affichage série désactivable | 15 408 | 757 |
 | 8 | commentaires en français | 15 408 | 757 |
 | 9 | démarrage automatique fiabilisé (correction) | 15 422 | 758 |
+| 10 | filtre de Kalman remplacé par un filtre de Mahony sur un seul axe | 14 662 | 675 |
 
 Tailles obtenues avec avr-gcc 7.3 et le cœur Arduino AVR : l'Arduino IDE peut donner des valeurs légèrement différentes. Les étapes 6, 7 et 8 produisent exactement le même binaire que l'étape 5 (comparaison octet par octet).
 

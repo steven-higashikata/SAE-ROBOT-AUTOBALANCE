@@ -1,20 +1,20 @@
 /*
  * BalanceCar.h : asservissement d'equilibre.
  * balanceCar() est appelee toutes les 5 ms par le Timer2 (MsTimer2) :
- *  1. lecture de la centrale MPU6050 et calcul de l'angle (filtre de Kalman) ;
+ *  1. lecture de la centrale MPU6050 et calcul de l'angle (filtre de Mahony, un seul axe) ;
  *  2. regulateur PD d'angle ;
  *  3. une fois sur 8 (40 ms) : regulateur PI de vitesse (codeurs) et rotation (gyroscope Z) ;
  *  4. ecriture des PWM et du sens de chaque moteur, ou arret si le robot est tombe.
  * Code de regulation identique au firmware d'origine.
  */
 #include "MsTimer2.h"
-#include "KalmanFilter.h"
+#include "MahonyFilter.h"
 #include "I2Cdev.h"
 
 #include "MPU6050.h"
 #include "Wire.h"
 MPU6050 mpu;
-KalmanFilter kalmanfilter;
+MahonyFilter filtre_angle;
 
 // Impulsions des codeurs comptees par interruption (voie A uniquement)
 volatile unsigned long encoder_count_right_a = 0;
@@ -33,7 +33,7 @@ int setting_car_speed = 0;
 int setting_turn_speed = 0;
 double pwm_left = 0;
 double pwm_right = 0;
-float kalmanfilter_angle;
+float angle_robot;  // angle d'inclinaison estime, en degres
 const float balance_angle_min = -ANGLE_LIMITE_DEG;
 const float balance_angle_max = ANGLE_LIMITE_DEG;
 
@@ -71,9 +71,9 @@ void balanceCar()
   encoder_count_left_a = 0;
   encoder_count_right_a = 0;
   mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
-  kalmanfilter.Angle(ax, ay, az, gx, gy, gz, DT_S, Q_ANGLE, Q_GYRO, R_ANGLE, C_0, K1);
-  kalmanfilter_angle = kalmanfilter.angle;
-  double balance_control_output = KP_EQUILIBRE * (kalmanfilter_angle - ANGLE_ZERO) + KD_EQUILIBRE * (kalmanfilter.Gyro_x - VITESSE_ANGULAIRE_ZERO);
+  filtre_angle.update(ay, az, gx, gz, DT_S, KP_MAHONY, KI_MAHONY);
+  angle_robot = filtre_angle.angle;
+  double balance_control_output = KP_EQUILIBRE * (angle_robot - ANGLE_ZERO) + KD_EQUILIBRE * (filtre_angle.Gyro_x - VITESSE_ANGULAIRE_ZERO);
 
   speed_control_period_count++;
   if (speed_control_period_count >= NB_PERIODES_VITESSE)
@@ -88,7 +88,7 @@ void balanceCar()
     car_speed_integeral += -setting_car_speed;
     car_speed_integeral = constrain(car_speed_integeral, -LIMITE_INTEGRALE_VITESSE, LIMITE_INTEGRALE_VITESSE);
     speed_control_output = -KP_VITESSE * speed_filter - KI_VITESSE * car_speed_integeral;
-    rotation_control_output = setting_turn_speed + KD_ROTATION * kalmanfilter.Gyro_z;
+    rotation_control_output = setting_turn_speed + KD_ROTATION * filtre_angle.Gyro_z;
   }
 
   pwm_left = balance_control_output - speed_control_output - rotation_control_output;
@@ -96,7 +96,7 @@ void balanceCar()
 
   pwm_left = constrain(pwm_left, -PWM_MAX, PWM_MAX);
   pwm_right = constrain(pwm_right, -PWM_MAX, PWM_MAX);
-  if (motion_mode != START && motion_mode != STOP && (kalmanfilter_angle < balance_angle_min || balance_angle_max < kalmanfilter_angle))
+  if (motion_mode != START && motion_mode != STOP && (angle_robot < balance_angle_min || balance_angle_max < angle_robot))
   {
     motion_mode = STOP;
     carStop();

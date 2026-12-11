@@ -57,7 +57,7 @@ void setMotionState()
   case STOP:
     if (millis() - start_prev_time > DELAI_STOP_VERS_EQUILIBRE_MS)
     {
-      if (balance_angle_min <= kalmanfilter_angle && kalmanfilter_angle <= balance_angle_max)
+      if (balance_angle_min <= angle_robot && angle_robot <= balance_angle_max)
       {
         motion_mode = STANDBY;
         rgb.lightOff();
@@ -67,7 +67,7 @@ void setMotionState()
   case START:
     if (millis() - start_prev_time > DELAI_START_MS)
     {
-      if (balance_angle_min <= kalmanfilter_angle && kalmanfilter_angle <= balance_angle_max)
+      if (balance_angle_min <= angle_robot && angle_robot <= balance_angle_max)
       {
         car_speed_integeral = 0;
         setting_car_speed = 0;
@@ -109,7 +109,7 @@ void loop()
   if (millis() - print_time > PERIODE_AFFICHAGE_MS)
   {
     print_time = millis();
-    Serial.println(kalmanfilter.angle);
+    Serial.println(filtre_angle.angle);
   }
 #endif
   // Sequence de demarrage d'origine : arret pendant les 10 premieres ms
@@ -128,7 +128,7 @@ void loop()
   if (!demarrage_fait && millis() - start_time >= INSTANT_DEMARRAGE_MS)
   {
     demarrage_fait = true;
-    if (millis() - start_prev_time > 500 && kalmanfilter_angle >= balance_angle_min)
+    if (millis() - start_prev_time > 500 && angle_robot >= balance_angle_min)
     {
       start_prev_time = millis();
     }

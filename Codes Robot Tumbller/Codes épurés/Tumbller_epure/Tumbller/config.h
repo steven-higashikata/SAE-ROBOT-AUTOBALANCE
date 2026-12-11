@@ -8,7 +8,7 @@
 
 // ---- Cadence de l'asservissement ----
 const int   PERIODE_ISR_MS = 5;          // periode de l'interruption balanceCar() (Timer2)
-const float DT_S = 0.005;                // pas du filtre de Kalman, en s : doit valoir PERIODE_ISR_MS / 1000
+const float DT_S = 0.005;                // pas du filtre d'angle, en s : doit valoir PERIODE_ISR_MS / 1000
 const int   NB_PERIODES_VITESSE = 8;     // boucles vitesse et rotation executees 1 fois sur 8 (40 ms)
 
 // ---- Regulateur d'angle (PD) ----
@@ -28,12 +28,11 @@ const float KD_ROTATION = 0.5;           // gain sur la vitesse de rotation
 const float ANGLE_ZERO = 0;              // decalage d'angle, en degres
 const float VITESSE_ANGULAIRE_ZERO = 0;  // decalage du gyroscope X, en deg/s
 
-// ---- Parametres du filtre de Kalman ----
-const float Q_ANGLE = 0.001;
-const float Q_GYRO = 0.005;
-const float R_ANGLE = 0.5;
-const float C_0 = 1;
-const float K1 = 0.05;                   // parametre transmis a Angle(), non utilise par le filtre
+// ---- Filtre de Mahony (estimation de l'angle sur un seul axe) ----
+// Valeurs choisies pour reproduire le regime etabli du filtre de Kalman d'origine
+// (gains calcules : Kp = 1,79 /s et Ki = 1,41 /s^2), donc meme dynamique pour la regulation.
+const float KP_MAHONY = 1.8;             // correction proportionnelle, en 1/s (constante de temps 1/Kp = 0,56 s)
+const float KI_MAHONY = 1.4;             // correction integrale (biais du gyroscope), en 1/s^2
 
 // ---- Securites ----
 const float ANGLE_LIMITE_DEG = 22;       // au-dela de +/- 22 degres, le robot est considere tombe : moteurs coupes
